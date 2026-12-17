@@ -45,8 +45,8 @@
   font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.015em;
-  line-height: 1.02;
-  font-size: clamp(2.65rem, 5.2vw, 5rem);
+  line-height: 1.04;
+  font-size: clamp(2.15rem, 5.2vw, 5rem);
   color: var(--color-navy);
 }
 
@@ -54,8 +54,8 @@
   font-family: var(--font-serif);
   font-weight: 500;
   letter-spacing: -0.01em;
-  line-height: 1.1;
-  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  line-height: 1.12;
+  font-size: clamp(1.75rem, 3.6vw, 3.25rem);
   color: var(--color-navy);
 }
 
@@ -141,6 +141,33 @@
   }
 }
 
+@keyframes univoc-ai-text-cycle {
+  0%, 3% {
+    opacity: 0;
+    transform: rotate(-14deg) scale(0.86) translateY(3px);
+  }
+  16% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1) translateY(0);
+  }
+  36% {
+    opacity: 1;
+    transform: rotate(2.5deg) scale(1.02) translateY(-1px);
+  }
+  56% {
+    opacity: 1;
+    transform: rotate(-1.5deg) scale(1) translateY(0);
+  }
+  68% {
+    opacity: 1;
+    transform: rotate(0deg) scale(1) translateY(0);
+  }
+  81%, 100% {
+    opacity: 0;
+    transform: rotate(14deg) scale(0.86) translateY(-3px);
+  }
+}
+
 .ask-ai-orb {
   animation: univoc-orb-pulse 3.2s ease-in-out infinite;
 }
@@ -149,13 +176,19 @@
   animation: univoc-orb-spin 7s linear infinite;
 }
 
+.ask-ai-text-cycle {
+  animation: univoc-ai-text-cycle 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: opacity, transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .marquee-track-ltr,
   .ask-ai-orb,
-  .ask-ai-orb-fluid {
+  .ask-ai-orb-fluid,
+  .ask-ai-text-cycle {
     animation: none !important;
   }
   *, *::before, *::after {

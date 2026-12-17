@@ -157,13 +157,13 @@ export default function Navbar({ introDone = true }) {
             : 'border-b border-transparent bg-white/80 backdrop-blur-sm'
         } ${introDone ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'}`}
       >
-        <div className="mx-auto flex h-16 md:h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 xl:px-10">
+        <div className="mx-auto flex h-16 md:h-[72px] max-w-[1440px] items-center justify-between gap-2 sm:gap-4 px-3 sm:px-6 lg:px-8 xl:px-10">
           {/* Left: Original Logo + Mobile Menu Trigger */}
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0D1F3C] hover:bg-[#DCEEFF]/50 lg:hidden"
+              className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-[#0D1F3C] hover:bg-[#DCEEFF]/50 lg:hidden"
               aria-label="Open navigation menu"
             >
               <Menu className="h-5 w-5" />
@@ -177,7 +177,7 @@ export default function Navbar({ introDone = true }) {
               <img
                 src={logoImg}
                 alt="Univoc Pharma"
-                className="h-8 sm:h-9 xl:h-10 w-auto object-contain"
+                className="h-7 sm:h-9 xl:h-10 w-auto object-contain"
                 loading="eager"
               />
             </Link>
@@ -264,7 +264,7 @@ export default function Navbar({ introDone = true }) {
           </nav>
 
           {/* Right: Inline Animated Pill Search Bar (Desktop) + Action Icons */}
-          <div className="flex items-center gap-2 xl:gap-3">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2 xl:gap-3">
             {/* Desktop Pill Search Bar (Matches Reference Video) */}
             <div
               ref={inlineSearchRef}
@@ -346,7 +346,7 @@ export default function Navbar({ introDone = true }) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0D1F3C] transition hover:bg-[#DCEEFF]/60 lg:hidden"
+              className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-[#0D1F3C] transition hover:bg-[#DCEEFF]/60 lg:hidden"
               aria-label="Search products"
             >
               <Search className="h-[18px] w-[18px] stroke-[1.7]" />
@@ -354,7 +354,7 @@ export default function Navbar({ introDone = true }) {
 
             <Link
               to="/wishlist"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0D1F3C] transition hover:bg-[#DCEEFF]/60"
+              className="relative inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-[#0D1F3C] transition hover:bg-[#DCEEFF]/60"
               aria-label={`Wishlist (${wishlist.length} items)`}
             >
               <Heart className="h-[18px] w-[18px] stroke-[1.7]" />
@@ -368,7 +368,7 @@ export default function Navbar({ introDone = true }) {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0D1F3C] transition hover:bg-[#DCEEFF]/60"
+              className="relative inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-[#0D1F3C] transition hover:bg-[#DCEEFF]/60"
               aria-label={`Shopping bag (${cartCount} items)`}
             >
               <ShoppingBag className="h-[18px] w-[18px] stroke-[1.7]" />
@@ -381,7 +381,7 @@ export default function Navbar({ introDone = true }) {
 
             <Link
               to={demoUser ? '/account' : '/login'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#0D1F3C] transition hover:bg-[#DCEEFF]/60"
+              className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full text-[#0D1F3C] transition hover:bg-[#DCEEFF]/60"
               aria-label={demoUser ? 'Customer Account Preview' : 'Sign In'}
             >
               <User className="h-[18px] w-[18px] stroke-[1.7]" />

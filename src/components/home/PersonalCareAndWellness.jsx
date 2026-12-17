@@ -2,13 +2,15 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { getProductById } from '../../data/products'
 import { formatDemoPrice } from '../../utils/formatters'
+import { useInViewReplay } from '../../hooks/useInViewReplay'
 
 export function PersonalCareCollection() {
+  const [sectionRef, visible] = useInViewReplay()
   const soap = getProductById('kojic-acid-brightening-soap')
   const lotion = getProductById('floral-luxe-body-lotion')
 
   return (
-    <section className="bg-[#FAF7F2] py-16 sm:py-22">
+    <section ref={sectionRef} className="bg-[#FAF7F2] py-16 sm:py-22">
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -28,7 +30,11 @@ export function PersonalCareCollection() {
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div
+          className={`mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2 transition-all duration-700 ease-out ${
+            visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}
+        >
           {/* Kojic Acid Brightening Soap — Ivory, Warm Beige & Subtle Gold */}
           {soap && (
             <article className="group grid grid-cols-1 overflow-hidden rounded-2xl border border-[#E6DAC4] bg-[#FDFBF7] sm:grid-cols-12">
@@ -119,13 +125,18 @@ export function PersonalCareCollection() {
 }
 
 export function WellnessCollectionBanner() {
+  const [sectionRef, visible] = useInViewReplay()
   const syrup = getProductById('herbal-heartcare-syrup')
   if (!syrup) return null
 
   return (
-    <section className="bg-white py-14 sm:py-18 border-t border-[#E2E8F0]">
+    <section ref={sectionRef} className="bg-white py-14 sm:py-18 border-t border-[#E2E8F0]">
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
-        <div className="relative overflow-hidden rounded-3xl bg-[#0D1F3C] text-white">
+        <div
+          className={`relative overflow-hidden rounded-3xl bg-[#0D1F3C] text-white transition-all duration-700 ease-out ${
+            visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}
+        >
           {/* Subtle gold accent border bar */}
           <div className="h-1 w-full bg-[#C5A047]" aria-hidden="true" />
 

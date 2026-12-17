@@ -71,7 +71,7 @@ export default function Cart() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-6 sm:justify-end">
+                  <div className="flex items-center justify-between gap-3 sm:gap-6 sm:justify-end">
                     <div className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#FAF7F2] px-2 py-1">
                       <button
                         type="button"
@@ -94,7 +94,7 @@ export default function Cart() {
                       </button>
                     </div>
 
-                    <p className="min-w-[80px] text-right font-semibold text-[#0D1F3C]">
+                    <p className="min-w-[64px] sm:min-w-[80px] text-right font-semibold text-[#0D1F3C]">
                       {formatDemoPrice(item.demoPrice * item.quantity)}
                     </p>
 

@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, ShoppingBag, Send, RotateCcw } from 'lucide-react'
+import { ShoppingBag, Send, RotateCcw, X } from 'lucide-react'
 import logoImg from '../../assets/logo/univoc-logo-transparent.png'
 import { PRODUCTS, getProductById } from '../../data/products'
 import { useStore } from '../../context/StoreContext'
@@ -103,25 +103,93 @@ export default function AskAiChatbot() {
   const [isOpen, setIsOpen] = useState(false)
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState([])
-  const scrollEndRef = useRef(null)
+
+  const chatCardRef = useRef(null)
+  const messagesScrollRef = useRef(null)
   const inputRef = useRef(null)
+  const openedAtRef = useRef(0)
+  const lastInputFocusRef = useRef(0)
+  const initialScrollYRef = useRef(0)
+  const touchStartYRef = useRef(null)
+
+  const openAssistant = useCallback(() => {
+    openedAtRef.current = Date.now()
+    initialScrollYRef.current = typeof window !== 'undefined' ? window.scrollY : 0
+    setIsOpen(true)
+  }, [])
+
+  const closeAssistant = useCallback(() => {
+    setIsOpen(false)
+  }, [])
 
   useEffect(() => {
     if (!isOpen) return
     const onKey = (e) => {
-      if (e.key === 'Escape') setIsOpen(false)
+      if (e.key === 'Escape') closeAssistant()
     }
+    const onWindowScroll = () => {
+      if (Date.now() - openedAtRef.current < 200) return
+      // Prevent mobile virtual keyboard adjustment after focusing chat input from closing the assistant
+      if (Date.now() - lastInputFocusRef.current < 600) {
+        initialScrollYRef.current = window.scrollY
+        return
+      }
+      if (Math.abs(window.scrollY - initialScrollYRef.current) > 2) {
+        closeAssistant()
+      }
+    }
+    const onTouchStart = (e) => {
+      const card = chatCardRef.current
+      if (card && !card.contains(e.target) && e.touches?.length) {
+        touchStartYRef.current = e.touches[0].clientY
+      } else {
+        touchStartYRef.current = null
+      }
+    }
+    const onTouchMove = (e) => {
+      if (Date.now() - openedAtRef.current < 150) return
+      const card = chatCardRef.current
+      if (!card || card.contains(e.target)) return
+      if (touchStartYRef.current !== null && e.touches?.length) {
+        if (Math.abs(e.touches[0].clientY - touchStartYRef.current) > 6) {
+          closeAssistant()
+        }
+      }
+    }
+    const onTouchEnd = () => {
+      touchStartYRef.current = null
+    }
+
     window.addEventListener('keydown', onKey)
-    const timer = setTimeout(() => inputRef.current?.focus(), 180)
+    window.addEventListener('scroll', onWindowScroll, { passive: true })
+    document.addEventListener('touchstart', onTouchStart, { passive: true })
+    document.addEventListener('touchmove', onTouchMove, { passive: true })
+    document.addEventListener('touchend', onTouchEnd, { passive: true })
+
+    // Only auto-focus on pointer-fine desktop devices so mobile keyboard does not pop up automatically
+    const timer = setTimeout(() => {
+      if (window.matchMedia('(pointer: fine)').matches) {
+        inputRef.current?.focus()
+      }
+    }, 180)
+
     return () => {
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', onWindowScroll)
+      document.removeEventListener('touchstart', onTouchStart)
+      document.removeEventListener('touchmove', onTouchMove)
+      document.removeEventListener('touchend', onTouchEnd)
       clearTimeout(timer)
     }
-  }, [isOpen])
+  }, [isOpen, closeAssistant])
 
   useEffect(() => {
-    scrollEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
+    if (!isOpen) return
+    const container = messagesScrollRef.current
+    if (container) {
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+    }
+  }, [messages, isOpen])
 
   const sendPrompt = (text) => {
     const trimmed = text.trim()
@@ -144,9 +212,9 @@ export default function AskAiChatbot() {
       {!isOpen && (
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
+          onClick={openAssistant}
           aria-label="Open Univoc Pharma Ask AI Assistant"
-          className="ask-ai-orb group fixed bottom-5 right-5 z-50 flex h-[68px] w-[68px] items-center justify-center rounded-full p-[3px] transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#103B78]"
+          className="ask-ai-orb group fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex h-[64px] w-[64px] sm:h-[68px] sm:w-[68px] items-center justify-center rounded-full p-[3px] transition-transform duration-300 hover:scale-105 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#103B78]"
           style={{
             background:
               'linear-gradient(145deg, #B8D8F3 0%, #103B78 48%, #0D1F3C 100%)',
@@ -173,11 +241,11 @@ export default function AskAiChatbot() {
               }}
             />
 
-            {/* White Speech Bubble with "ASK AI" */}
-            <span className="relative z-10 flex items-center justify-center drop-shadow-sm transition-transform duration-300 group-hover:scale-105">
+            {/* White Speech Bubble with smooth rotating/fading "ASK AI" text cycle */}
+            <span className="ask-ai-text-cycle relative z-10 flex items-center justify-center drop-shadow-sm">
               <svg
                 viewBox="0 0 64 52"
-                className="h-10 w-12"
+                className="h-10 w-12 transition-transform duration-300 group-hover:scale-105"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
               >
@@ -203,27 +271,19 @@ export default function AskAiChatbot() {
         </button>
       )}
 
-      {/* Opened Chatbot Widget (Matches Reference Image Layout with Univoc Pharma Theme & Content) */}
+      {/* Opened Chatbot Widget */}
       {isOpen && (
         <div
-          className="fixed bottom-4 right-4 z-[80] flex h-[610px] max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-[0_24px_60px_rgba(13,31,60,0.22)]"
+          ref={chatCardRef}
+          className="fixed inset-x-3 bottom-3 sm:inset-x-auto sm:bottom-4 sm:right-4 z-[80] flex h-[min(580px,calc(100dvh-1.5rem))] sm:h-[610px] sm:max-h-[calc(100dvh-2rem)] sm:w-[400px] flex-col overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white shadow-[0_24px_60px_rgba(13,31,60,0.22)]"
           role="dialog"
           aria-modal="false"
           aria-label="Univoc Pharma Care Assistant"
         >
-          {/* Top Navy Header Bar */}
-          <div className="flex items-center justify-between bg-[#0D1F3C] px-4 py-3.5 text-white">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close assistant"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
-              >
-                <ChevronLeft className="h-5 w-5" />
-              </button>
-
-              <div className="relative flex items-center">
+          {/* Top Navy Header Bar with Aligned Logo, Bag & Visible X Close Button */}
+          <div className="flex items-center justify-between gap-2 bg-[#0D1F3C] px-3.5 py-3 sm:px-4 sm:py-3.5 text-white">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative flex shrink-0 items-center">
                 <div className="rounded-lg bg-white px-2.5 py-1">
                   <img
                     src={logoImg}
@@ -236,32 +296,47 @@ export default function AskAiChatbot() {
                   title="Assistant Online"
                 />
               </div>
+              <span className="truncate text-xs font-medium tracking-wide text-[#DCEEFF]/90">
+                Care Assistant
+              </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setIsOpen(false)
-                setIsCartOpen(true)
-              }}
-              aria-label={`Open shopping bag (${cartCount} items)`}
-              className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20"
-            >
-              <ShoppingBag className="h-4.5 w-4.5" />
-              {cartCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C5A047] px-1 text-[10px] font-bold text-[#0D1F3C]">
-                  {cartCount}
-                </span>
-              )}
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  closeAssistant()
+                  setIsCartOpen(true)
+                }}
+                aria-label={`Open shopping bag (${cartCount} items)`}
+                className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-white transition hover:bg-white/20 active:scale-95"
+              >
+                <ShoppingBag className="h-4.5 w-4.5" />
+                {cartCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#C5A047] px-1 text-[10px] font-bold text-[#0D1F3C]">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={closeAssistant}
+                aria-label="Close AI assistant"
+                title="Close"
+                className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/30 active:scale-95 focus-visible:ring-2 focus-visible:ring-[#DCEEFF]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
           </div>
 
           {/* Main Scrollable Area */}
-          <div className="flex-1 overflow-y-auto px-5 py-6">
+          <div ref={messagesScrollRef} className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-5 sm:py-6">
             {messages.length === 0 ? (
-              <div className="flex h-full flex-col justify-center">
+              <div className="flex min-h-full flex-col justify-center">
                 <div className="text-center">
-                  <h2 className="font-serif-display text-[26px] font-medium leading-tight text-[#0D1F3C]">
+                  <h2 className="font-serif-display text-2xl sm:text-[26px] font-medium leading-tight text-[#0D1F3C]">
                     Let&apos;s sort out your skin, body &amp; more
                   </h2>
                   <p className="mt-2 text-xs leading-relaxed text-[#64748B]">
@@ -270,19 +345,19 @@ export default function AskAiChatbot() {
                 </div>
 
                 {/* 4 Pill Suggestion Prompts */}
-                <div className="mt-7 space-y-3">
+                <div className="mt-6 space-y-2.5 sm:mt-7 sm:space-y-3">
                   {QUICK_PROMPTS.map((prompt, index) => (
                     <button
                       key={prompt}
                       type="button"
                       onClick={() => sendPrompt(prompt)}
-                      className={`group flex w-full items-center gap-3.5 rounded-full border px-4 py-3 text-left text-[13.5px] font-medium text-[#172B42] shadow-[0_3px_12px_rgba(13,31,60,0.05)] transition hover:border-[#103B78]/40 hover:shadow-[0_6px_18px_rgba(16,59,120,0.1)] ${
+                      className={`group flex w-full items-center gap-3 rounded-full border px-3.5 py-2.5 sm:px-4 sm:py-3 text-left text-xs sm:text-[13.5px] font-medium text-[#172B42] shadow-[0_3px_12px_rgba(13,31,60,0.05)] transition hover:border-[#103B78]/40 hover:shadow-[0_6px_18px_rgba(16,59,120,0.1)] ${
                         index === 0
                           ? 'border-[#B8D8F3] bg-gradient-to-r from-[#F4F9FF] via-[#DCEEFF]/45 to-[#FAF7F2]'
                           : 'border-[#E2E8F0] bg-[#FAF7F2]/60 hover:bg-white'
                       }`}
                     >
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#103B78] transition group-hover:bg-[#0D1F3C] group-hover:text-white">
+                      <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#103B78] transition group-hover:bg-[#0D1F3C] group-hover:text-white">
                         <Send className="h-3.5 w-3.5" />
                       </span>
                       <span>{prompt}</span>
@@ -319,7 +394,7 @@ export default function AskAiChatbot() {
                       {msg.linkTo && (
                         <Link
                           to={msg.linkTo.to}
-                          onClick={() => setIsOpen(false)}
+                          onClick={closeAssistant}
                           className="inline-block rounded-full bg-[#103B78] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0D1F3C]"
                         >
                           {msg.linkTo.label} →
@@ -338,7 +413,7 @@ export default function AskAiChatbot() {
                               >
                                 <Link
                                   to={`/product/${product.slug}`}
-                                  onClick={() => setIsOpen(false)}
+                                  onClick={closeAssistant}
                                   className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FAF7F2]"
                                 >
                                   <img
@@ -350,7 +425,7 @@ export default function AskAiChatbot() {
                                 <div className="min-w-0 flex-1">
                                   <Link
                                     to={`/product/${product.slug}`}
-                                    onClick={() => setIsOpen(false)}
+                                    onClick={closeAssistant}
                                     className="block truncate text-xs font-semibold text-[#0D1F3C] hover:text-[#103B78]"
                                   >
                                     {product.name}
@@ -374,13 +449,12 @@ export default function AskAiChatbot() {
                     </div>
                   )
                 )}
-                <div ref={scrollEndRef} />
               </div>
             )}
           </div>
 
-          {/* Bottom Rounded Input Box (Matches Reference Border & Send Icon) */}
-          <div className="border-t border-[#E2E8F0]/70 bg-white px-4 py-3.5">
+          {/* Bottom Rounded Input Box */}
+          <div className="border-t border-[#E2E8F0]/70 bg-white px-3.5 py-3 sm:px-4 sm:py-3.5">
             <form
               onSubmit={handleSubmit}
               className="flex items-center gap-2 rounded-2xl border-2 border-[#103B78]/75 bg-white px-3.5 py-2 focus-within:border-[#0D1F3C]"
@@ -389,10 +463,13 @@ export default function AskAiChatbot() {
                 ref={inputRef}
                 type="text"
                 value={input}
+                onFocus={() => {
+                  lastInputFocusRef.current = Date.now()
+                }}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder='"rice water face wash" or "body lotion"...'
                 aria-label="Ask Univoc Pharma assistant"
-                className="w-full bg-transparent text-sm text-[#172B42] placeholder:text-[#64748B]/75 focus:outline-none"
+                className="w-full min-w-0 bg-transparent text-sm text-[#172B42] placeholder:text-[#64748B]/75 focus:outline-none"
               />
               <button
                 type="submit"

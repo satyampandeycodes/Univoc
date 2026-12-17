@@ -40,7 +40,7 @@ export default function QuickViewModal() {
       aria-label={`Quick view ${quickViewProduct.name}`}
     >
       <div
-        className="relative grid w-full max-w-3xl grid-cols-1 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl md:grid-cols-2"
+        className="relative grid max-h-[90dvh] w-full max-w-3xl grid-cols-1 overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-2xl md:grid-cols-2"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -54,13 +54,13 @@ export default function QuickViewModal() {
 
         {/* Image */}
         <div
-          className="flex items-center justify-center p-6"
+          className="flex items-center justify-center p-5 sm:p-6"
           style={{ backgroundColor: quickViewProduct.theme.surface }}
         >
           <img
             src={quickViewProduct.image}
             alt={quickViewProduct.name}
-            className="max-h-72 w-full rounded-xl object-contain"
+            className="max-h-52 sm:max-h-72 w-full rounded-xl object-contain"
           />
         </div>
 

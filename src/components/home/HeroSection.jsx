@@ -348,32 +348,32 @@ export default function HeroSection({ introDone = true }) {
         {/* Central Hero Product */}
         <Link
           to="/product/rice-water-niacinamide-face-wash"
-          className="group relative my-7 flex flex-col items-center"
+          className="group relative my-6 flex flex-col items-center"
         >
           <img
             src={HERO_PRODUCT_CUTOUT}
             alt="Univoc Pharma Rice Water and Niacinamide Face Wash 100 ml"
-            className="h-72 sm:h-84 w-auto object-contain -rotate-[8deg] drop-shadow-[0_22px_30px_rgba(13,31,60,0.18)] transition-transform duration-300 group-hover:scale-105 group-hover:-translate-y-1"
+            className="h-64 sm:h-84 w-auto object-contain -rotate-[8deg] drop-shadow-[0_22px_30px_rgba(13,31,60,0.18)] transition-transform duration-300 group-hover:scale-105 group-hover:-translate-y-1"
             loading="eager"
           />
           <div className="mt-1 h-3 w-32 rounded-full bg-[#0D1F3C]/15 blur-sm" aria-hidden="true" />
         </Link>
 
         {/* Supporting Info Pills */}
-        <div className="mb-7 grid w-full max-w-md grid-cols-2 gap-3 text-left">
-          <div className="rounded-xl border border-[#E2E8F0] bg-white/80 p-3.5 backdrop-blur-xs">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C5A047]">
+        <div className="mb-7 grid w-full max-w-md grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:gap-3 text-left">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white/80 p-3 sm:p-3.5 backdrop-blur-xs">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C5A047]">
               Ingredient Spotlight
             </p>
-            <p className="mt-1 font-serif-display text-lg font-medium text-[#0D1F3C]">
+            <p className="mt-1 font-serif-display text-base sm:text-lg font-medium text-[#0D1F3C]">
               Rice Water &amp; Niacinamide
             </p>
           </div>
-          <div className="rounded-xl border border-[#E2E8F0] bg-white/80 p-3.5 backdrop-blur-xs">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#103B78]">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white/80 p-3 sm:p-3.5 backdrop-blur-xs">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#103B78]">
               Everyday Care
             </p>
-            <p className="mt-1 font-serif-display text-lg font-medium text-[#0D1F3C]">
+            <p className="mt-1 font-serif-display text-base sm:text-lg font-medium text-[#0D1F3C]">
               100 ml Face Wash
             </p>
           </div>

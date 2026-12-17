@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { CATEGORIES } from '../../data/categories'
 import { getProductById } from '../../data/products'
+import { useInViewReplay } from '../../hooks/useInViewReplay'
 
 const CATEGORY_IMAGES = {
   'face-care': 'rice-water-face-wash',
@@ -10,8 +11,10 @@ const CATEGORY_IMAGES = {
 }
 
 export default function CategoryShowcase() {
+  const [sectionRef, visible] = useInViewReplay()
+
   return (
-    <section className="bg-[#FAF7F2] py-16 sm:py-20">
+    <section ref={sectionRef} className="bg-[#FAF7F2] py-16 sm:py-20">
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -31,20 +34,20 @@ export default function CategoryShowcase() {
           </Link>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div
+          className={`mt-10 grid grid-cols-1 gap-6 md:grid-cols-3 transition-all duration-700 ease-out ${
+            visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}
+        >
           {CATEGORIES.map((category) => {
             const sampleProduct = getProductById(CATEGORY_IMAGES[category.id])
             return (
               <Link
                 key={category.id}
                 to={`/shop?category=${category.slug}`}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:shadow-[0_16px_38px_rgba(13,31,60,0.08)]"
-                style={{
-                  backgroundColor: category.accentBg,
-                  borderColor: category.accentBorder,
-                }}
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white transition-all duration-300 hover:border-[#B8D8F3] hover:shadow-[0_16px_38px_rgba(13,31,60,0.08)]"
               >
-                <div className="aspect-[4/3.6] overflow-hidden bg-white/60">
+                <div className="aspect-[4/3.6] overflow-hidden bg-[#FAF7F2]/60">
                   {sampleProduct && (
                     <img
                       src={sampleProduct.image}

@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { INGREDIENTS_SPOTLIGHT, getProductById } from '../../data/products'
+import { useInViewReplay } from '../../hooks/useInViewReplay'
 
 export default function IngredientExplorer() {
+  const [sectionRef, visible] = useInViewReplay()
   const [selectedId, setSelectedId] = useState(INGREDIENTS_SPOTLIGHT[0].id)
   const active =
     INGREDIENTS_SPOTLIGHT.find((item) => item.id === selectedId) ||
@@ -14,7 +16,10 @@ export default function IngredientExplorer() {
     .filter(Boolean)
 
   return (
-    <section className="bg-white py-16 sm:py-22 border-y border-[#E2E8F0]">
+    <section
+      ref={sectionRef}
+      className="bg-white py-16 sm:py-22 border-y border-[#E2E8F0]"
+    >
       <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-10">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C5A047]">
@@ -28,9 +33,13 @@ export default function IngredientExplorer() {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <div
+          className={`mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 transition-all duration-700 ease-out ${
+            visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}
+        >
           {/* Ingredient Selector List */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 sm:grid-cols-3 lg:col-span-5 lg:grid-cols-2">
             {INGREDIENTS_SPOTLIGHT.map((item) => {
               const isSelected = item.id === active.id
               return (
@@ -38,20 +47,20 @@ export default function IngredientExplorer() {
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedId(item.id)}
-                  className={`flex flex-col justify-between rounded-xl border p-4 text-left transition ${
+                  className={`flex flex-col justify-between rounded-xl border p-3 sm:p-4 text-left transition ${
                     isSelected
                       ? 'border-[#0D1F3C] bg-[#0D1F3C] text-white shadow-sm'
                       : 'border-[#E2E8F0] bg-[#FAF7F2]/60 text-[#0D1F3C] hover:border-[#B8D8F3] hover:bg-white'
                   }`}
                 >
                   <span
-                    className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${
+                    className={`text-[10px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] ${
                       isSelected ? 'text-[#C5A047]' : 'text-[#64748B]'
                     }`}
                   >
                     {item.role}
                   </span>
-                  <span className="mt-2 font-serif-display text-2xl font-medium">
+                  <span className="mt-1.5 sm:mt-2 font-serif-display text-lg sm:text-2xl font-medium break-words">
                     {item.name}
                   </span>
                 </button>

@@ -1,43 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { getProductById } from '../../data/products'
-import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { useInViewReplay } from '../../hooks/useInViewReplay'
 
 export default function RiceWaterSpotlight() {
-  const sectionRef = useRef(null)
-  const reducedMotion = usePrefersReducedMotion()
-  const [visible, setVisible] = useState(reducedMotion)
+  const [sectionRef, visible] = useInViewReplay()
 
   const faceWash = getProductById('rice-water-face-wash')
   const faceSerum = getProductById('rice-essence-face-serum')
   const moisturizer = getProductById('brightening-gel-moisturizer')
   const trio = [faceWash, faceSerum, moisturizer].filter(Boolean)
-
-  useEffect(() => {
-    if (reducedMotion || visible) return
-    const el = sectionRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setVisible(true)
-      return
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
-            setVisible(true)
-            observer.disconnect()
-            break
-          }
-        }
-      },
-      { rootMargin: '100px 0px', threshold: 0.02 }
-    )
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [reducedMotion, visible])
 
   return (
     <section

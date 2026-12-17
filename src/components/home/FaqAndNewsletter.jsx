@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown, Mail, CheckCircle2 } from 'lucide-react'
+import { useInViewReplay } from '../../hooks/useInViewReplay'
 
 const FAQS = [
   {
@@ -29,6 +30,8 @@ const FAQS = [
 ]
 
 export default function FaqAndNewsletter() {
+  const [faqRef, faqVisible] = useInViewReplay()
+  const [newsRef, newsVisible] = useInViewReplay()
   const [openIndex, setOpenIndex] = useState(0)
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -49,8 +52,12 @@ export default function FaqAndNewsletter() {
   return (
     <>
       {/* Section J — FAQs */}
-      <section className="bg-white py-16 sm:py-22">
-        <div className="mx-auto max-w-[960px] px-5 sm:px-8">
+      <section ref={faqRef} className="bg-white py-16 sm:py-22">
+        <div
+          className={`mx-auto max-w-[960px] px-5 sm:px-8 transition-all duration-700 ease-out ${
+            faqVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}
+        >
           <div className="text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#103B78]">
               Frequently Asked Questions
@@ -91,8 +98,12 @@ export default function FaqAndNewsletter() {
       </section>
 
       {/* Section K — Newsletter */}
-      <section className="bg-[#DCEEFF]/55 py-14 sm:py-18 border-t border-[#B8D8F3]/70">
-        <div className="mx-auto max-w-[760px] px-5 text-center sm:px-8">
+      <section ref={newsRef} className="bg-[#DCEEFF]/55 py-14 sm:py-18 border-t border-[#B8D8F3]/70">
+        <div
+          className={`mx-auto max-w-[760px] px-5 text-center sm:px-8 transition-all duration-700 ease-out ${
+            newsVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+          }`}
+        >
           <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#103B78] shadow-xs">
             <Mail className="h-5 w-5" />
           </div>

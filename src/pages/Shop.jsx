@@ -8,6 +8,174 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 const MAX_DEMO_PRICE = 800
 
+function FilterControls({
+  draftCategory,
+  appliedCategory,
+  draftMaxPrice,
+  appliedMaxPrice,
+  hasPendingChanges,
+  hasAnyFilterSelection,
+  onSelectCategory,
+  onChangeMaxPrice,
+  onApply,
+  onClear,
+}) {
+  const categoryOptions = [
+    { slug: 'all', label: 'All Products', count: PRODUCTS.length },
+    ...CATEGORIES.map((cat) => ({
+      slug: cat.slug,
+      label: cat.name,
+      count: PRODUCTS.filter((p) => p.categorySlug === cat.slug).length,
+    })),
+  ]
+
+  const priceChanged = draftMaxPrice !== appliedMaxPrice
+  const priceApplied = appliedMaxPrice < MAX_DEMO_PRICE
+
+  return (
+    <div className="space-y-6">
+      {/* Category */}
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0D1F3C]">
+            Category
+          </h3>
+          {draftCategory !== appliedCategory && (
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#103B78]">
+              Pending
+            </span>
+          )}
+        </div>
+
+        <div className="mt-3 space-y-1.5">
+          {categoryOptions.map((option) => {
+            const isDefaultAll = option.slug === 'all'
+            const isSelected = draftCategory === option.slug
+            const isApplied = !isDefaultAll && appliedCategory === option.slug
+            const isActiveView = isSelected && (isApplied || (isDefaultAll && appliedCategory === 'all'))
+            const isPendingSelection = isSelected && !isActiveView
+
+            let buttonStyle =
+              'border-transparent text-[#172B42] hover:border-[#E2E8F0] hover:bg-[#FAF7F2]'
+            if (isActiveView) {
+              buttonStyle = 'border-[#0D1F3C] bg-[#0D1F3C] font-medium text-white'
+            } else if (isPendingSelection) {
+              buttonStyle =
+                'border-[#103B78] bg-[#DCEEFF]/55 font-semibold text-[#0D1F3C] ring-1 ring-[#103B78]/25'
+            } else if (isApplied) {
+              buttonStyle =
+                'border-[#C5A047]/60 bg-[#FDF9EE] font-medium text-[#0D1F3C]'
+            }
+
+            return (
+              <button
+                key={option.slug}
+                type="button"
+                onClick={() => onSelectCategory(option.slug)}
+                aria-pressed={isSelected}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm transition ${buttonStyle}`}
+              >
+                <span className="truncate">{option.label}</span>
+                <span className="flex shrink-0 items-center gap-1.5">
+                  {isPendingSelection && (
+                    <span className="rounded-full border border-[#B8D8F3] bg-white px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#103B78]">
+                      Selected
+                    </span>
+                  )}
+                  {isApplied && (
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                        isSelected
+                          ? 'bg-white/15 text-[#DCEEFF]'
+                          : 'border border-[#C5A047]/50 bg-white text-[#9A7A2E]'
+                      }`}
+                    >
+                      Applied
+                    </span>
+                  )}
+                  <span className="text-xs opacity-75">{option.count}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
+      {/* Price Range */}
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0D1F3C]">
+            Max Demo Price
+          </h3>
+          <div className="flex items-center gap-1.5">
+            {priceChanged ? (
+              <span className="rounded-full border border-[#B8D8F3] bg-[#DCEEFF]/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#103B78]">
+                Selected
+              </span>
+            ) : (
+              priceApplied && (
+                <span className="rounded-full border border-[#C5A047]/50 bg-[#FDF9EE] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#9A7A2E]">
+                  Applied
+                </span>
+              )
+            )}
+            <span className="text-xs font-semibold text-[#103B78]">₹{draftMaxPrice}</span>
+          </div>
+        </div>
+        <input
+          type="range"
+          min={200}
+          max={MAX_DEMO_PRICE}
+          step={50}
+          value={draftMaxPrice}
+          onChange={(e) => onChangeMaxPrice(Number(e.target.value))}
+          aria-label="Select maximum demo price"
+          className="mt-3 w-full accent-[#0D1F3C]"
+        />
+        <div className="mt-1 flex justify-between text-[11px] text-[#64748B]">
+          <span>₹200</span>
+          <span>₹{MAX_DEMO_PRICE} (Demo)</span>
+        </div>
+        {priceChanged && (
+          <p className="mt-1.5 text-[11px] text-[#64748B]">
+            Currently applied limit:{' '}
+            <span className="font-semibold text-[#9A7A2E]">₹{appliedMaxPrice}</span>
+          </p>
+        )}
+      </div>
+
+      {/* Apply & Clear Actions */}
+      <div className="grid grid-cols-2 gap-2.5 border-t border-[#E2E8F0] pt-4">
+        <button
+          type="button"
+          onClick={onApply}
+          disabled={!hasPendingChanges}
+          className={`rounded-full px-4 py-2.5 text-xs font-semibold uppercase tracking-wider transition ${
+            hasPendingChanges
+              ? 'bg-[#0D1F3C] text-white shadow-xs hover:bg-[#103B78]'
+              : 'cursor-not-allowed bg-[#0D1F3C]/35 text-white/90'
+          }`}
+        >
+          Apply
+        </button>
+
+        <button
+          type="button"
+          onClick={onClear}
+          disabled={!hasAnyFilterSelection}
+          className={`rounded-full border px-4 py-2.5 text-xs font-semibold uppercase tracking-wider transition ${
+            hasAnyFilterSelection
+              ? 'border-[#E2E8F0] bg-[#FAF7F2] text-[#0D1F3C] hover:border-[#103B78] hover:bg-white'
+              : 'cursor-not-allowed border-[#E2E8F0]/70 bg-[#FAF7F2]/50 text-[#64748B]/60'
+          }`}
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function Shop() {
   useDocumentTitle(
     'Shop All Products | Univoc Pharma',
@@ -18,32 +186,57 @@ export default function Shop() {
   const initialCat = searchParams.get('category') || 'all'
   const initialSearch = searchParams.get('search') || ''
 
-  const [selectedCategory, setSelectedCategory] = useState(initialCat)
+  const [appliedCategory, setAppliedCategory] = useState(initialCat)
+  const [draftCategory, setDraftCategory] = useState(initialCat)
+  const [appliedMaxPrice, setAppliedMaxPrice] = useState(MAX_DEMO_PRICE)
+  const [draftMaxPrice, setDraftMaxPrice] = useState(MAX_DEMO_PRICE)
   const [searchQuery, setSearchQuery] = useState(initialSearch)
-  const [maxPrice, setMaxPrice] = useState(MAX_DEMO_PRICE)
   const [sortBy, setSortBy] = useState('featured')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
   useEffect(() => {
-    setSelectedCategory(searchParams.get('category') || 'all')
+    const nextCat = searchParams.get('category') || 'all'
+    setAppliedCategory(nextCat)
+    setDraftCategory(nextCat)
     setSearchQuery(searchParams.get('search') || '')
   }, [searchParams])
 
-  const updateCategory = (slug) => {
-    setSelectedCategory(slug)
+  const hasPendingChanges =
+    draftCategory !== appliedCategory || draftMaxPrice !== appliedMaxPrice
+  const hasAppliedFilters =
+    appliedCategory !== 'all' || appliedMaxPrice < MAX_DEMO_PRICE
+  const hasAnyFilterSelection =
+    hasPendingChanges || hasAppliedFilters
+
+  const handleApplyFilters = () => {
+    setAppliedCategory(draftCategory)
+    setAppliedMaxPrice(draftMaxPrice)
     const next = new URLSearchParams(searchParams)
-    if (slug === 'all') {
+    if (draftCategory === 'all') {
       next.delete('category')
     } else {
-      next.set('category', slug)
+      next.set('category', draftCategory)
     }
+    setSearchParams(next, { replace: true })
+    setMobileFiltersOpen(false)
+  }
+
+  const handleClearFilters = () => {
+    setDraftCategory('all')
+    setAppliedCategory('all')
+    setDraftMaxPrice(MAX_DEMO_PRICE)
+    setAppliedMaxPrice(MAX_DEMO_PRICE)
+    const next = new URLSearchParams(searchParams)
+    next.delete('category')
     setSearchParams(next, { replace: true })
   }
 
   const clearAllFilters = () => {
-    setSelectedCategory('all')
+    setDraftCategory('all')
+    setAppliedCategory('all')
+    setDraftMaxPrice(MAX_DEMO_PRICE)
+    setAppliedMaxPrice(MAX_DEMO_PRICE)
     setSearchQuery('')
-    setMaxPrice(MAX_DEMO_PRICE)
     setSortBy('featured')
     setSearchParams({}, { replace: true })
   }
@@ -51,10 +244,10 @@ export default function Shop() {
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     const list = PRODUCTS.filter((product) => {
-      if (selectedCategory !== 'all' && product.categorySlug !== selectedCategory) {
+      if (appliedCategory !== 'all' && product.categorySlug !== appliedCategory) {
         return false
       }
-      if (product.demoPrice > maxPrice) {
+      if (product.demoPrice > appliedMaxPrice) {
         return false
       }
       if (q) {
@@ -79,84 +272,22 @@ export default function Shop() {
       return [...list].sort((a, b) => b.demoPrice - a.demoPrice)
     }
     return [...list].sort((a, b) => a.featuredOrder - b.featuredOrder)
-  }, [selectedCategory, searchQuery, maxPrice, sortBy])
+  }, [appliedCategory, searchQuery, appliedMaxPrice, sortBy])
 
-  const activeCategoryObj = CATEGORIES.find((c) => c.slug === selectedCategory)
+  const activeCategoryObj = CATEGORIES.find((c) => c.slug === appliedCategory)
 
-  const FilterControls = () => (
-    <div className="space-y-7">
-      {/* Category */}
-      <div>
-        <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0D1F3C]">
-          Category
-        </h3>
-        <div className="mt-3 space-y-1.5">
-          <button
-            type="button"
-            onClick={() => updateCategory('all')}
-            className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
-              selectedCategory === 'all'
-                ? 'bg-[#0D1F3C] font-medium text-white'
-                : 'text-[#172B42] hover:bg-[#FAF7F2]'
-            }`}
-          >
-            <span>All Products</span>
-            <span className="text-xs opacity-75">{PRODUCTS.length}</span>
-          </button>
-          {CATEGORIES.map((cat) => {
-            const count = PRODUCTS.filter((p) => p.categorySlug === cat.slug).length
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => updateCategory(cat.slug)}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm transition ${
-                  selectedCategory === cat.slug
-                    ? 'bg-[#0D1F3C] font-medium text-white'
-                    : 'text-[#172B42] hover:bg-[#FAF7F2]'
-                }`}
-              >
-                <span>{cat.name}</span>
-                <span className="text-xs opacity-75">{count}</span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      {/* Price Range */}
-      <div>
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0D1F3C]">
-            Max Demo Price
-          </h3>
-          <span className="text-xs font-semibold text-[#103B78]">₹{maxPrice}</span>
-        </div>
-        <input
-          type="range"
-          min={200}
-          max={MAX_DEMO_PRICE}
-          step={50}
-          value={maxPrice}
-          onChange={(e) => setMaxPrice(Number(e.target.value))}
-          aria-label="Filter by maximum demo price"
-          className="mt-3 w-full accent-[#0D1F3C]"
-        />
-        <div className="mt-1 flex justify-between text-[11px] text-[#64748B]">
-          <span>₹200</span>
-          <span>₹{MAX_DEMO_PRICE} (Demo)</span>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        onClick={clearAllFilters}
-        className="w-full rounded-full border border-[#E2E8F0] bg-[#FAF7F2] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0D1F3C] transition hover:border-[#103B78]"
-      >
-        Clear Filters
-      </button>
-    </div>
-  )
+  const filterControlProps = {
+    draftCategory,
+    appliedCategory,
+    draftMaxPrice,
+    appliedMaxPrice,
+    hasPendingChanges,
+    hasAnyFilterSelection,
+    onSelectCategory: setDraftCategory,
+    onChangeMaxPrice: setDraftMaxPrice,
+    onApply: handleApplyFilters,
+    onClear: handleClearFilters,
+  }
 
   return (
     <main className="min-h-screen bg-[#FAF7F2] pb-20">
@@ -200,14 +331,22 @@ export default function Shop() {
             />
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#FAF7F2] px-4 py-2 text-xs font-semibold text-[#0D1F3C] lg:hidden"
+              className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#FAF7F2] px-3.5 sm:px-4 py-2 text-xs font-semibold text-[#0D1F3C] lg:hidden"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              Filters
+              <span>Filters</span>
+              {(hasAppliedFilters || hasPendingChanges) && (
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    hasPendingChanges ? 'bg-[#103B78]' : 'bg-[#C5A047]'
+                  }`}
+                  aria-hidden="true"
+                />
+              )}
             </button>
 
             <span className="text-xs font-medium text-[#64748B]">
@@ -218,7 +357,7 @@ export default function Shop() {
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
               aria-label="Sort products"
-              className="rounded-full border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-medium text-[#0D1F3C] focus:border-[#103B78] focus:outline-none"
+              className="max-w-full rounded-full border border-[#E2E8F0] bg-white px-3.5 sm:px-4 py-2 text-xs font-medium text-[#0D1F3C] focus:border-[#103B78] focus:outline-none"
             >
               <option value="featured">Sort: Featured</option>
               <option value="name-asc">Name: A to Z</option>
@@ -233,12 +372,39 @@ export default function Shop() {
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block lg:col-span-3">
             <div className="sticky top-24 rounded-2xl border border-[#E2E8F0] bg-white p-6">
-              <FilterControls />
+              <FilterControls {...filterControlProps} />
             </div>
           </aside>
 
           {/* Product Grid */}
-          <div className="lg:col-span-9">
+          <div className="lg:col-span-9 space-y-5">
+            {hasAppliedFilters && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-semibold uppercase tracking-wider text-[#64748B]">
+                    Applied:
+                  </span>
+                  {appliedCategory !== 'all' && (
+                    <span className="rounded-full bg-[#DCEEFF] px-3 py-1 font-medium text-[#103B78]">
+                      {activeCategoryObj?.name || appliedCategory}
+                    </span>
+                  )}
+                  {appliedMaxPrice < MAX_DEMO_PRICE && (
+                    <span className="rounded-full border border-[#C5A047]/50 bg-[#FDF9EE] px-3 py-1 font-medium text-[#9A7A2E]">
+                      Max ₹{appliedMaxPrice}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleClearFilters}
+                  className="font-semibold text-[#103B78] hover:text-[#0D1F3C] hover:underline"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+
             {filteredProducts.length === 0 ? (
               <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white px-6 py-16 text-center">
                 <p className="font-serif-display text-3xl font-medium text-[#0D1F3C]">
@@ -292,15 +458,15 @@ export default function Shop() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto">
-              <FilterControls />
+            <div className="flex-1 overflow-y-auto pr-1">
+              <FilterControls {...filterControlProps} />
             </div>
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}
-              className="mt-4 w-full rounded-full bg-[#0D1F3C] py-3 text-sm font-medium text-white"
+              className="mt-4 w-full rounded-full border border-[#E2E8F0] bg-white py-2.5 text-xs font-semibold uppercase tracking-wider text-[#0D1F3C] hover:bg-[#FAF7F2]"
             >
-              Show {filteredProducts.length} Products
+              View {filteredProducts.length} Products
             </button>
           </div>
         </div>
