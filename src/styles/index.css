@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+:root {
+  --color-navy: #0D1F3C;
+  --color-royal: #103B78;
+  --color-gold: #C5A047;
+  --color-ice-blue: #DCEEFF;
+  --color-soft-blue: #B8D8F3;
+  --color-ivory: #FAF7F2;
+  --color-white: #FFFFFF;
+  --color-text: #172B42;
+  --color-text-muted: #64748B;
+  --color-border: #E2E8F0;
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-text);
+    background-color: var(--color-ivory);
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    margin: 0;
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: var(--font-serif);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-royal);
+    outline-offset: 2px;
+  }
+}
+
+/* Editorial typography helpers */
+.hero-headline {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  font-size: clamp(2.65rem, 5.2vw, 5rem);
+  color: var(--color-navy);
+}
+
+.section-heading {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  color: var(--color-navy);
+}
+
+/* Navbar animated underline */
+.nav-link-underline {
+  position: relative;
+}
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-navy);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link-underline:hover::after,
+.nav-link-underline.active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Hero silk background composition */
+.hero-silk-surface {
+  background:
+    radial-gradient(ellipse 80% 55% at 88% 82%, rgba(236, 219, 193, 0.55) 0%, rgba(250, 247, 242, 0) 68%),
+    radial-gradient(ellipse 75% 60% at 15% 88%, rgba(184, 216, 243, 0.48) 0%, rgba(220, 238, 255, 0) 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #FAF7F2 60%, #EEF5FC 100%);
+}
+
+/* Hide scrollbars cleanly where horizontal strip used */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth infinite left-to-right marquee */
+@keyframes univoc-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.marquee-track-ltr {
+  display: flex;
+  width: max-content;
+  animation: univoc-marquee-ltr 34s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .marquee-track-ltr {
+  animation-play-state: paused;
+}
+
+/* Living fluid orb animation for sticky Ask AI chatbot launcher */
+@keyframes univoc-orb-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes univoc-orb-pulse {
+  0%, 100% {
+    box-shadow: 0 10px 26px rgba(13, 31, 60, 0.28), 0 0 0 0 rgba(16, 59, 120, 0.28);
+  }
+  50% {
+    box-shadow: 0 14px 32px rgba(16, 59, 120, 0.36), 0 0 0 8px rgba(184, 216, 243, 0.18);
+  }
+}
+
+.ask-ai-orb {
+  animation: univoc-orb-pulse 3.2s ease-in-out infinite;
+}
+
+.ask-ai-orb-fluid {
+  animation: univoc-orb-spin 7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track-ltr,
+  .ask-ai-orb,
+  .ask-ai-orb-fluid {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
